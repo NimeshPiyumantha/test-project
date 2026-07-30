@@ -1,0 +1,68 @@
+# Local development infrastructure.
+#
+#   npm run dev:infra        bring it up
+#   npm run dev:infra:down   tear it down
+#
+# Apps are NOT containerised here — they run on the host with `npm run start:dev`,
+# so a code change is a reload, not a rebuild. This file provides only the
+# stateful dependencies.
+#
+# RabbitMQ is included because the target architecture puts inter-service traffic
+# on it. Nothing uses it yet: BullMQ on Redis still carries every queue, and the
+# queue names are unchanged. It is here so the topology is real when the first
+# service needs it, not so that it is used prematurely.
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: sago-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: sago-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    # noeviction on the BullMQ instance: evicting a key here is losing a job.
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: sago-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # management UI — http://localhost:15672 (guest/guest)
+    environment:
+      RABBITMQ_DEFAULT_VHOST: /sago-dev
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mongo-data:
+  redis-data:
+  rabbitmq-data:

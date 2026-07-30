@@ -1,0 +1,52 @@
+name: CI — sago-api
+
+# Quality gate for the sago-api port. Tests BLOCK the merge (architecture doc
+# §2 P2). As modules are ported, their supertest suites join `npm test` and this
+# same gate enforces the frozen route contract.
+#
+# NOTE (polyrepo): until @sago/* publish to GitHub Packages, this service installs
+# them from sibling tarballs; the checkout assumes the sibling folders are present.
+
+on:
+  pull_request:
+    paths:
+      - "sago-mente-api-nest/**"
+      - "sago-contracts/**"
+      - "sago-security/**"
+  push:
+    branches: [main, develop, pre-develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: sago-mente-api-nest
+
+jobs:
+  quality-gate:
+    name: typecheck · test · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: sago-mente-api-nest/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Audit (production deps)
+        run: npm audit --omit=dev --audit-level=high

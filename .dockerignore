@@ -1,0 +1,22 @@
+# Docker build context root for the polyrepo services.
+#
+# The service Dockerfiles use THIS directory as their build context (not the
+# service subfolder) because the @sago/* packages are consumed as local tarballs
+# in sibling folders — package.json pins `file:../sago-contracts/…tgz`. The build
+# only COPYs the specific service dir + the two `.tgz` tarballs; everything below
+# is pruned so the context stays small.
+
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.next
+**/.git
+**/.env
+**/.env.*
+**/*.log
+**/.DS_Store
+
+# Heavy siblings that no service build needs.
+sago-mente-frontend
+sago_mente_mobile
