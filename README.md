@@ -37,7 +37,7 @@ internals).
 | `sago-mente-notification-service-nest` | ✅ | 28 | 0 |
 | `sago-mente-payment-gateway-nest` | ✅ | 41 unit + 5 e2e | 0 |
 | `sago-mente-gateway-nest` (sago-gateway) | ✅ | 22 unit + 6 e2e | 0 |
-| `sago-mente-api-nest` (sago-api) | ✅ | 97 | 0 | **in progress** — all 26 module shells are present; several large modules remain partial; see its README |
+| `sago-mente-api-nest` (sago-api) | ✅ | 100 | 0 | **in progress** — all 26 module shells are present; several large modules remain partial; see its README |
 
 **Migration progress (architecture doc §6):** steps 3–5 complete (payment,
 notification, gateway). Step 6+ — the `sago-api` port of `sago-mente-backend` — is
@@ -116,4 +116,5 @@ service needs it, not so it gets used prematurely.
 - Queue names, collection names, routes and response shapes are frozen during
   the migration.
 - Only `config/` reads `process.env`; everything else injects `ConfigService`.
+# test-project
 # test-project
